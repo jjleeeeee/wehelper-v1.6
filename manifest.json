@@ -1,0 +1,14 @@
+{
+  "name": "WeHelper",
+  "id": "1498874002171599968",
+  "api": "1.0.0",
+  "main": "code.js",
+  "ui": "ui.html",
+  "editorType": ["figma"],
+  "networkAccess": {
+    "allowedDomains": [
+      "https://res.cloudinary.com"
+    ]
+  },
+  "documentAccess": "dynamic-page"
+}

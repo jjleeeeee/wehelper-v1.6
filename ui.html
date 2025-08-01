@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>WeDummy</title>
+  <style>
+    /* 최적화된 CSS 변수 */
+    :root {
+      --md-primary: #006C70;
+      --md-primary-variant: #00CBD5;
+      --md-surface: #FFFFFF;
+      --md-background: #FFFFFF;
+      --md-error: #B3261E;
+      --md-on-primary: #FFFFFF;
+      --md-on-surface: #1C1B1F;
+      --md-on-surface-variant: #49454F;
+      --md-on-surface-disabled: rgba(28, 27, 31, 0.38);
+      --md-radius-small: 4px;
+      --md-radius-medium: 8px;
+      --md-radius-large: 16px;
+      --md-space-1: 4px;
+      --md-space-2: 8px;
+      --md-space-3: 16px;
+      --md-space-4: 24px;
+    }
+
+    /* 기본 스타일 - 필요한 것만 남기고 최적화 */
+    *, *:before, *:after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Roboto', sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      background-color: var(--md-background);
+      color: var(--md-on-surface);
+      width: 300px;
+      height: auto;
+    }
+
+    /* 앱 컨테이너 - 간소화 */
+    .app-container {
+      display: flex;
+      flex-direction: column;
+      min-height: 100%;
+      width: 100%;
+    }
+
+    /* 탭 스타일 - 최적화 */
+    .tabs {
+      display: flex;
+      align-items: center;
+      height: 48px;
+      border-bottom: 1px solid rgba(0,0,0,0.08);
+      padding: 0 var(--md-space-3);
+    }
+
+    .tab-button {
+      flex: 1;
+      height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 var(--md-space-2);
+      cursor: pointer;
+      background: none;
+      border: none;
+      font-weight: 500;
+      color: var(--md-on-surface-variant);
+      position: relative;
+      transition: color 0.2s;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .tab-button:hover { color: rgba(0, 203, 213, 0.8); }
+    .tab-button.active { color: var(--md-primary-variant); }
+
+    .tab-button::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background-color: transparent;
+      transition: background-color 0.2s;
+    }
+
+    .tab-button.active::after { background-color: var(--md-primary-variant); }
+
+    /* 컨텐츠 영역 */
+    .content-container {
+      padding: var(--md-space-2) var(--md-space-3);
+      flex: 1;
+    }
+
+    .tab-content {
+      display: none;
+      animation: fadeIn 0.2s;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .tab-content.active { display: block; }
+
+    /* 헤더와 요소 스타일 */
+    h3 {
+      font-size: 15px;
+      font-weight: 500;
+      margin: var(--md-space-2) 0;
+    }
+
+    select, input[type="text"] {
+      padding: var(--md-space-2);
+      border: 1px solid rgba(0,0,0,0.12);
+      border-radius: var(--md-radius-small);
+      font-size: 13px;
+      background-color: var(--md-surface);
+      color: var(--md-on-surface);
+      transition: border-color 0.2s;
+      outline: none;
+    }
+
+    select:focus, input[type="text"]:focus {
+      border-color: var(--md-primary-variant);
+      box-shadow: 0 0 0 1px var(--md-primary-variant);
+    }
+
+    select {
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath fill='rgba(0,0,0,0.54)' d='M7 10l5 5 5-5z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 8px center;
+    }
+
+    button:not(.tab-button) {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 32px;
+      padding: 0 var(--md-space-2);
+      background-color: var(--md-primary-variant);
+      color: var(--md-on-primary);
+      border: none;
+      border-radius: var(--md-radius-small);
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.1px;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background-color 0.2s;
+      white-space: nowrap;
+      min-width: 64px;
+    }
+
+    button:not(.tab-button):hover { background-color: rgba(0, 203, 213, 0.9); }
+    button:not(.tab-button):disabled {
+      background-color: rgba(0,0,0,0.12);
+      color: var(--md-on-surface-disabled);
+      cursor: not-allowed;
+    }
+
+    /* 서브 탭 스타일 */
+    .sub-tabs {
+      display: flex;
+      background-color: #F5F5F5;
+      border-radius: var(--md-radius-medium);
+      padding: 2px;
+      margin-bottom: var(--md-space-2);
+    }
+
+    .sub-tab {
+      flex: 1;
+      text-align: center;
+      padding: 6px 4px;
+      border-radius: var(--md-radius-small);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+      color: var(--md-on-surface-variant);
+      position: relative;
+    }
+
+    .sub-tab:hover { color: rgba(0, 203, 213, 0.8); }
+    .sub-tab.active {
+      background-color: var(--md-surface);
+      color: var(--md-primary-variant);
+    }
+
+    .sub-tab input[type="radio"] {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    /* 결과 텍스트 */
+    #checkResult {
+      padding: var(--md-space-2);
+      border-radius: var(--md-radius-small);
+      margin-top: var(--md-space-2);
+      font-size: 13px;
+      display: none;
+    }
+
+    #checkResult.success {
+      background-color: rgba(0, 200, 83, 0.1);
+      color: #00C853;
+    }
+
+    #checkResult.error {
+      background-color: rgba(179, 38, 30, 0.1);
+      color: var(--md-error);
+    }
+
+    /* 입력 그룹 */
+    .input-group { margin-bottom: var(--md-space-2); }
+    .input-group + .input-group { margin-top: var(--md-space-3); }
+
+    /* 기타 레이아웃 */
+    .button-row {
+      display: flex;
+      gap: var(--md-space-2);
+      margin-top: var(--md-space-2);
+    }
+
+    /* 가로형 입력 그룹 */
+    .horizontal-group {
+      display: flex;
+      align-items: center;
+      gap: var(--md-space-2);
+    }
+
+    .horizontal-group select,
+    .horizontal-group input[type="text"] { flex: 1; }
+
+    p {
+      font-size: 13px;
+      margin: var(--md-space-1) 0 var(--md-space-2) 0;
+    }
+
+    .help-text {
+      font-size: 11px;
+      color: #999999;
+      margin-top: var(--md-space-1);
+      margin-bottom: 0;
+      line-height: 1.6;
+    }
+
+    .full-width { width: 100%; }
+
+    .divider {
+      border-top: 0.5px solid rgba(0, 0, 0, 0.1);
+      margin: var(--md-space-3) 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <div class="tabs">
+      <button class="tab-button active" data-tab="tab1">컨텐츠 더미</button>
+      <button class="tab-button" data-tab="tab2">아이콘 등록</button>
+    </div>
+
+    <div class="content-container">
+      <div id="tab1" class="tab-content active">
+        <div class="input-group">
+          <h3>썸네일 이미지 선택</h3>
+          <div class="horizontal-group">
+            <select id="thumbnail-select">
+              <option value="">선택하세요</option>
+              <option value="empty_profile">기본 프로필</option>
+              <option value="community_thumb">커뮤니티 이미지</option>
+              <option value="user_profile_thumb">유저 프로필 이미지</option>
+              <option value="artist_thumb">아티스트 이미지</option>
+              <option value="artist_enhypen">엔하이픈 이미지</option>
+              <option value="artist_seventeen">세븐틴 이미지</option>
+              <option value="artist_illit">아일릿 이미지</option>
+              <option value="artist_lesserafim">르세라핌 이미지</option>
+            </select>
+            <button id="apply-thumbnail">적용</button>
+          </div>
+          <div class="help-text" style="display: flex; gap: 16px; margin-top: 4px;">
+            <div>
+· 이미지: avatarImage
+            </div>
+            <div>
+· 이름: avatarTitle
+            </div>
+          </div>
+        </div>
+
+        <div class="input-group">
+          <h3>더미 텍스트 선택</h3>
+          <div class="horizontal-group">
+            <select id="dummy-text-select">
+              <option value="">선택하세요</option>
+              <option value="post">일반 포스트</option>
+              <option value="artist_post">아티스트 포스트</option>
+              <option value="dm">DM</option>
+            </select>
+            <button id="apply-dummy-text">삽입</button>
+          </div>
+          <p class="help-text" style="display: flex; gap: 16px; margin-top: 4px;">· 텍스트 레이어: paragraph</p>
+        </div>
+
+        <hr class="divider" />
+
+        <div class="input-group">
+          <h3>기타 기능</h3>
+          <button id="apply-products" class="full-width">상품 이미지 교체</button>
+          <div class="help-text" style="display: flex; gap: 16px; margin-top: 4px;">
+            <div>
+· 이미지: productImage<br>
+· 이름: productTitle<br>
+· 원가: regularPrice
+            </div>
+            <div>
+· 할인가: salePrice<br>
+· 할인율: discountPercent
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="tab2" class="tab-content">
+        <div class="input-group">
+          <h3>아이콘 생성 도구</h3>
+          <p>아이콘 스타일을 선택하세요</p>
+          <div class="sub-tabs">
+            <label class="sub-tab active" id="line-tab">
+              <input type="radio" name="style" value="line" checked />
+              Line
+            </label>
+            <label class="sub-tab" id="fill-tab">
+              <input type="radio" name="style" value="fill" />
+              Fill
+            </label>
+            <label class="sub-tab" id="special-tab">
+              <input type="radio" name="style" value="special" />
+              Special
+            </label>
+          </div>
+        </div>
+
+        <div class="input-group">
+          <p>이름 중복 검사</p>
+          <div class="horizontal-group">
+            <input id="nameInput" type="text" placeholder="이름을 입력해주세요." disabled />
+            <button id="checkButton" disabled>검사</button>
+          </div>
+          <p id="checkResult"></p>
+        </div>
+
+        <div class="input-group">
+          <button id="createButton" disabled class="full-width">생성하기</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // DOM 요소 캐싱
+    const tabButtons = document.querySelectorAll(".tab-button");
+    const tabContents = document.querySelectorAll(".tab-content");
+    const subTabs = document.querySelectorAll(".sub-tab");
+    const nameInput = document.getElementById("nameInput");
+    const checkButton = document.getElementById("checkButton");
+    const createButton = document.getElementById("createButton");
+    const resultText = document.getElementById("checkResult");
+    
+    // 성능 최적화: 디바운스 함수
+    function debounce(func, wait) {
+      let timeout;
+      return function() {
+        const context = this, args = arguments;
+        clearTimeout(timeout);
+        timeout = setTimeout(() => func.apply(context, args), wait);
+      };
+    }
+    
+    // 탭 전환 처리
+    function switchTab(e) {
+      const targetTab = e.target.dataset.tab;
+      
+      tabButtons.forEach(b => b.classList.remove("active"));
+      tabContents.forEach(c => c.classList.remove("active"));
+      
+      e.target.classList.add("active");
+      document.getElementById(targetTab).classList.add("active");
+      
+      // 크기 조정 - 디바운스 적용
+      requestAnimationFrame(() => {
+        parent.postMessage({ 
+          pluginMessage: { 
+            type: "resize", 
+            width: 300, 
+            height: document.body.scrollHeight 
+          } 
+        }, "*");
+      });
+    }
+    
+    // 서브탭 처리
+    function handleSubTab(e) {
+      subTabs.forEach(t => t.classList.remove("active"));
+      this.classList.add("active");
+      this.querySelector('input[type="radio"]').checked = true;
+    }
+    
+    // 메시지 전송 유틸리티
+    function sendPluginMessage(type, payload = {}) {
+      parent.postMessage({ 
+        pluginMessage: { type, ...payload } 
+      }, "*");
+    }
+    
+    // 이벤트 리스너 등록 - 이벤트 위임 활용
+    tabButtons.forEach(btn => btn.addEventListener("click", switchTab));
+    subTabs.forEach(tab => tab.addEventListener("click", handleSubTab));
+    
+    // 이벤트 핸들러 - 단일 책임 원칙 적용
+    document.getElementById("apply-thumbnail").onclick = () => {
+      const tag = document.getElementById("thumbnail-select").value;
+      if (!tag) return alert("옵션을 선택하세요");
+      sendPluginMessage("apply-thumbnail-random", { tag });
+    };
+
+    document.getElementById("apply-dummy-text").onclick = () => {
+      const tag = document.getElementById("dummy-text-select").value;
+      if (!tag) return alert("옵션을 선택하세요");
+      sendPluginMessage("apply-dummy-text", { tag });
+    };
+
+    document.getElementById("apply-products").onclick = () => {
+      sendPluginMessage("apply-products");
+    };
+
+    // 입력 변경 이벤트 - 디바운스 적용
+    nameInput.addEventListener("input", debounce(() => {
+      resultText.style.display = "none";
+      checkButton.disabled = nameInput.value.trim() === "";
+      createButton.disabled = true;
+    }, 300));
+
+    checkButton.addEventListener("click", () => {
+      const name = nameInput.value.trim();
+      sendPluginMessage("check-duplicate", { 
+        name, 
+        style: getSelectedStyle() 
+      });
+    });
+
+    createButton.addEventListener("click", () => {
+      const name = nameInput.value.trim();
+      sendPluginMessage("create-frames", { 
+        name, 
+        style: getSelectedStyle() 
+      });
+    });
+
+    // 메시지 수신 처리
+    window.onmessage = (event) => {
+      const msg = event.data.pluginMessage;
+      
+      switch (msg.type) {
+        case "update-ui":
+          const enabled = msg.isFrameSelected;
+          nameInput.disabled = !enabled;
+          checkButton.disabled = !enabled || nameInput.value.trim() === "";
+          createButton.disabled = true;
+          break;
+          
+        case "check-result":
+          resultText.style.display = "block";
+          resultText.textContent = msg.isDuplicate
+            ? `[${msg.frameName}]의 [${msg.elementName}]과 중복입니다.`
+            : `중복되지 않은 이름입니다.`;
+          
+          resultText.className = msg.isDuplicate ? "error" : "success";
+          createButton.disabled = msg.isDuplicate;
+          break;
+      }
+    };
+
+    // 유틸리티 함수
+    const getSelectedStyle = () =>
+      document.querySelector("input[name='style']:checked").value;
+      
+    // 초기화 시 크기 조정
+    sendPluginMessage("resize", {
+      width: 300,
+      height: document.body.scrollHeight
+    });
+  </script>
+</body>
+</html>
